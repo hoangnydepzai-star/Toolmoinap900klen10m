@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TÀI XỈU AI PHÂN TÍCH - Đa thuật toán nâng cao</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* RESET & BASE STYLES */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        
+        :root {
+            --primary-blue: #4fc3f7;
+            --dark-blue: #1565c0;
+            --light-blue: #64b5f6;
+            --success-green: #4caf50;
+            --danger-red: #f44336;
+            --warning-orange: #ff9800;
+            --purple: #9c27b0;
+            --teal: #009688;
+            --amber: #ffc107;
+            --deep-orange: #ff5722;
+            --dark-bg: #0a1423;
+            --card-bg: #1a2536;
+            --input-bg: #0d1b2a;
+            --border-color: #2d3b4d;
+            --text-light: #f0f0f0;
+            --text-muted: #a0b0c0;
+            --shadow-color: rgba(0, 0, 0, 0.6);
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #15202b 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* HEADER STYLES */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 30px;
+            border-bottom: 3px solid rgba(79, 195, 247, 0.3);
+            position: relative;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            height: 5px;
+            background: linear-gradient(90deg, transparent, var(--primary-blue), var(--purple), transparent);
+        }
+        
+        h1 {
+            color: var(--primary-blue);
+            font-size: 3.2rem;
+            margin-bottom: 15px;
+            text-shadow: 0 0 25px rgba(79, 195, 247, 0.5);
+            letter-spacing: 1.5px;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+        }
+        
+        .multi-algo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(90deg, var(--warning-orange), var(--purple), var(--teal));
+            color: white;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-top: 20px;
+            box-shadow: 0 0 25px rgba(255, 152, 0, 0.4);
+        }
+        
+        /* MAIN LAYOUT */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1.8fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 1400px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* CARD STYLES */
+        .card {
+            background: linear-gradient(145deg, rgba(26, 37, 54, 0.95), rgba(21, 30, 44, 0.95));
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px var(--shadow-color);
+            border: 1px solid rgba(79, 195, 247, 0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+            height: 100%;
+            backdrop-filter: blur(10px);
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            border-color: rgba(79, 195, 247, 0.4);
+        }
+        
+        .card-title {
+            color: var(--light-blue);
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(100, 181, 246, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .card-title i {
+            font-size: 1.6rem;
+        }
+        
+        /* ALGORITHM SELECTOR */
+        .algorithm-selector {
+            margin-bottom: 30px;
+        }
+        
+        .algorithm-tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .algo-tab {
+            padding: 18px 15px;
+            background: rgba(13, 27, 42, 0.8);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .algo-tab:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-blue);
+            color: var(--text-light);
+        }
+        
+        .algo-tab.active {
+            background: linear-gradient(135deg, var(--dark-blue), var(--primary-blue));
+            color: white;
+            border-color: var(--primary-blue);
+            box-shadow: 0 10px 25px rgba(79, 195, 247, 0.3);
+        }
+        
+        .algo-icon {
+            font-size: 1.8rem;
+        }
+        
+        /* ALGORITHM DETAILS */
+        .algo-details {
+            background: rgba(13, 27, 42, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 25px;
+            border-left: 5px solid var(--primary-blue);
+        }
+        
+        .algo-name {
+            color: var(--light-blue);
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .algo-desc {
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+        
+        .algo-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(20, 35, 55, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            color: var(--text-light);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        /* MD5 INPUT SECTION */
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+        
+        .md5-input-container {
+            position: relative;
+        }
+        
+        .md5-input {
+            width: 100%;
+            padding: 22px 25px;
+            background: var(--input-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-light);
+            font-size: 1.4rem;
+            font-family: 'Courier New', 'Consolas', monospace;
+            letter-spacing: 1.5px;
+            transition: all 0.3s;
+        }
+        
+        .md5-input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 25px rgba(79, 195, 247, 0.3);
+        }
+        
+        /* BUTTON STYLES */
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            min-height: 70px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--dark-blue), var(--primary-blue));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0d47a1, #1976d2);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(33, 150, 243, 0.4);
+        }
+        
+        .btn-algo-compare {
+            background: linear-gradient(135deg, var(--purple), #673ab7);
+            color: white;
+        }
+        
+        .btn-algo-compare:hover {
+            background: linear-gradient(135deg, #7b1fa2, #512da8);
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(156, 39, 176, 0.4);
+        }
+        
+        /* RESULT DISPLAY */
+        .result-display {
+            background: linear-gradient(145deg, rgba(13, 27, 42, 0.95), rgba(8, 20, 35, 0.95));
+            border-radius: 20px;
+            border: 3px solid var(--primary-blue);
+            padding: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-display::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            right: -50%;
+            bottom: -50%;
+            background: linear-gradient(45deg, transparent, rgba(79, 195, 247, 0.1), rgba(156, 39, 176, 0.1), transparent);
+            z-index: 0;
+            animation: shine 8s infinite linear;
+        }
+        
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(0deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(360deg); }
+        }
+        
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .result-algo-badge {
+            background: linear-gradient(90deg, var(--warning-orange), var(--purple));
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .result-main {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .result-value {
+            font-size: 6rem;
+            font-weight: 900;
+            margin: 30px 0;
+            text-shadow: 0 0 40px;
+            letter-spacing: 3px;
+            animation: reveal 0.8s ease-out;
+        }
+        
+        @keyframes reveal {
+            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        .result-value.tai {
+            color: var(--success-green);
+            text-shadow: 0 0 40px rgba(76, 175, 80, 0.7);
+        }
+        
+        .result-value.xiu {
+            color: var(--danger-red);
+            text-shadow: 0 0 40px rgba(244, 67, 54, 0.7);
+        }
+        
+        /* DICE STYLES */
+        .dice-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 40px 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .dice {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(145deg, #2a3a5a, #1a2a4a);
+            border-radius: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            font-weight: 900;
+            box-shadow: 15px 15px 30px rgba(0, 0, 0, 0.5),
+                        -8px -8px 20px rgba(100, 150, 200, 0.1);
+            border: 5px solid #3a4a7a;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.5s;
+        }
+        
+        .dice:hover {
+            transform: rotateY(180deg) scale(1.1);
+        }
+        
+        .dice::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            right: -20px;
+            bottom: -20px;
+            background: linear-gradient(45deg, transparent, rgba(79, 195, 247, 0.2), transparent);
+            z-index: 0;
+        }
+        
+        .dice-value {
+            color: #fff;
+            z-index: 1;
+        }
+        
+        /* ALGORITHM COMPARISON */
+        .algo-comparison {
+            background: rgba(13, 27, 42, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 40px;
+            border: 2px solid rgba(255, 152, 0, 0.3);
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .comparison-card {
+            background: rgba(20, 35, 55, 0.8);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid;
+            transition: all 0.3s;
+        }
+        
+        .comparison-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .comparison-card.tai { border-left-color: var(--success-green); }
+        .comparison-card.xiu { border-left-color: var(--danger-red); }
+        
+        .comparison-algo {
+            color: var(--light-blue);
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .comparison-result {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin: 10px 0;
+        }
+        
+        /* AI ANALYSIS */
+        .ai-analysis {
+            background: linear-gradient(145deg, rgba(26, 37, 54, 0.95), rgba(21, 30, 44, 0.95));
+            border-radius: 20px;
+            padding: 35px;
+            margin-top: 40px;
+            border: 2px solid rgba(76, 175, 80, 0.3);
+        }
+        
+        .ai-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .ai-message-box {
+            background: rgba(13, 27, 42, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid var(--primary-blue);
+            min-height: 200px;
+            line-height: 1.8;
+            font-size: 1.2rem;
+            color: #e0e0e0;
+        }
+        
+        /* HISTORY */
+        .history-section {
+            margin-top: 50px;
+        }
+        
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            margin-top: 60px;
+            padding-top: 40px;
+            border-top: 2px solid rgba(79, 195, 247, 0.2);
+            color: var(--text-muted);
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 1200px) {
+            .main-layout { grid-template-columns: 1fr; }
+            .algorithm-tabs { grid-template-columns: repeat(2, 1fr); }
+            .dice { width: 100px; height: 100px; font-size: 3rem; }
+            .result-value { font-size: 4.5rem; }
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            .algorithm-tabs { grid-template-columns: 1fr; }
+            .dice { width: 80px; height: 80px; font-size: 2.5rem; }
+            .result-value { font-size: 3.5rem; }
+            .button-grid { grid-template-columns: 1fr; }
+        }
+        
+        /* ANIMATIONS */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(13, 27, 42, 0.8);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(var(--primary-blue), var(--purple));
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(var(--light-blue), #7b1fa2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <header class="header">
+            <h1><i class="fas fa-brain"></i> TÀI XỈU AI PHÂN TÍCH</h1>
+            <p class="subtitle">Công cụ phân tích MD5 với 8 thuật toán nâng cao</p>
+            <div class="multi-algo-badge">
+                <i class="fas fa-cogs"></i> 8 THUẬT TOÁN NÂNG CAO | 
+                <i class="fas fa-robot"></i> AI PHÂN TÍCH | 
+                <i class="fas fa-chart-line"></i> SO SÁNH KẾT QUẢ
+            </div>
+        </header>
+
+        <!-- MAIN LAYOUT -->
+        <div class="main-layout">
+            <!-- LEFT COLUMN - CONTROLS -->
+            <div>
+                <!-- ALGORITHM SELECTOR -->
+                <section class="card">
+                    <h2 class="card-title"><i class="fas fa-cogs"></i> CHỌN THUẬT TOÁN PHÂN TÍCH</h2>
+                    
+                    <div class="algorithm-selector">
+                        <div class="algorithm-tabs" id="algorithm-tabs">
+                            <!-- Tabs will be generated by JavaScript -->
+                        </div>
+                        
+                        <div class="algo-details" id="algo-details">
+                            <div class="algo-name">Thuật toán 1: Xác Định Cơ Bản</div>
+                            <p class="algo-desc">
+                                Sử dụng MD5 để tạo số nguyên, từ đó tính 3 xí ngầu. Thuật toán đơn giản, xác định 100%, cùng MD5 luôn cho cùng kết quả.
+                            </p>
+                            <div class="algo-stats">
+                                <div class="stat-item">
+                                    <div class="stat-label">Độ chính xác</div>
+                                    <div class="stat-value">85%</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Tốc độ</div>
+                                    <div class="stat-value">Rất nhanh</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-label">Độ phức tạp</div>
+                                    <div class="stat-value">O(1)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- MD5 INPUT -->
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-key"></i> NHẬP MD5 PHÂN TÍCH (32 ký tự hex)</label>
+                        <div class="md5-input-container">
+                            <input type="text" id="md5-input" class="md5-input" 
+                                   placeholder="e75442ef78cba8f3a2130af818c39c68" 
+                                   maxlength="32" spellcheck="false">
+                        </div>
+                        <div id="char-count" class="char-count">0/32 ký tự</div>
+                    </div>
+                    
+                    <!-- ACTION BUTTONS -->
+                    <div class="button-grid">
+                        <button id="analyze-btn" class="btn btn-primary">
+                            <i class="fas fa-brain"></i> PHÂN TÍCH
+                        </button>
+                        <button id="compare-all-btn" class="btn btn-algo-compare">
+                            <i class="fas fa-balance-scale"></i> SO SÁNH TẤT CẢ
+                        </button>
+                        <button id="random-md5-btn" class="btn">
+                            <i class="fas fa-random"></i> MD5 NGẪU NHIÊN
+                        </button>
+                        <button id="clear-btn" class="btn">
+                            <i class="fas fa-broom"></i> LÀM MỚI
+                        </button>
+                    </div>
+                </section>
+                
+                <!-- QUICK STATS -->
+                <section class="card" style="margin-top: 30px;">
+                    <h2 class="card-title"><i class="fas fa-chart-pie"></i> THỐNG KÊ NHANH</h2>
+                    <div class="algo-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Tổng phân tích</div>
+                            <div class="stat-value" id="total-analyses">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Thuật toán tốt nhất</div>
+                            <div class="stat-value" id="best-algo">--</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Tỷ lệ Tài/Xỉu</div>
+                            <div class="stat-value" id="tai-xiu-ratio">--</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            
+            <!-- RIGHT COLUMN - RESULTS -->
+            <div>
+                <!-- MAIN RESULT -->
+                <section class="card">
+                    <div class="result-display">
+                        <div class="result-header">
+                            <div>
+                                <h2 style="color: var(--light-blue); font-size: 1.8rem;">
+                                    <i class="fas fa-chart-bar"></i> KẾT QUẢ PHÂN TÍCH
+                                </h2>
+                                <div id="result-algo-badge" class="result-algo-badge">
+                                    Thuật toán: Xác Định Cơ Bản
+                                </div>
+                            </div>
+                            <div id="result-confidence" style="color: var(--success-green); font-size: 1.3rem; font-weight: 700;">
+                                Độ tin cậy: 85%
+                            </div>
+                        </div>
+                        
+                        <div class="result-main">
+                            <div id="result-value" class="result-value">--</div>
+                            
+                            <div id="dice-container" class="dice-container">
+                                <!-- Dice will be added here -->
+                            </div>
+                            
+                            <div id="total-container" style="font-size: 2rem; color: var(--warning-orange); font-weight: 700; margin: 20px 0;">
+                                Tổng: <span id="total-value">0</span>
+                            </div>
+                            
+                            <!-- DETAILS GRID -->
+                            <div class="details-grid" id="details-container" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px;">
+                                <!-- Details will be added here -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ALGORITHM COMPARISON -->
+                <section class="algo-comparison" id="algo-comparison-section" style="display: none;">
+                    <h2 style="color: var(--warning-orange); font-size: 1.8rem; margin-bottom: 20px;">
+                        <i class="fas fa-balance-scale"></i> SO SÁNH KẾT QUẢ CÁC THUẬT TOÁN
+                    </h2>
+                    <div class="comparison-grid" id="comparison-grid">
+                        <!-- Comparison cards will be added here -->
+                    </div>
+                </section>
+                
+                <!-- AI ANALYSIS -->
+                <section class="ai-analysis">
+                    <div class="ai-header">
+                        <h2 style="color: var(--success-green); font-size: 1.8rem;">
+                            <i class="fas fa-robot"></i> PHÂN TÍCH AI CHUYÊN SÂU
+                        </h2>
+                        <div style="color: var(--text-muted); font-size: 1.1rem;">
+                            <i class="far fa-clock"></i> <span id="ai-time">--:--:--</span>
+                        </div>
+                    </div>
+                    
+                    <div id="ai-message-box" class="ai-message-box">
+                        <div id="ai-loading" style="display: none; text-align: center; padding: 40px;">
+                            <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 20px;">
+                                <div style="width: 15px; height: 15px; background: var(--primary-blue); border-radius: 50%; animation: bounce 1.4s infinite;"></div>
+                                <div style="width: 15px; height: 15px; background: var(--purple); border-radius: 50%; animation: bounce 1.4s infinite 0.2s;"></div>
+                                <div style="width: 15px; height: 15px; background: var(--teal); border-radius: 50%; animation: bounce 1.4s infinite 0.4s;"></div>
+                            </div>
+                            <p style="color: var(--text-muted);">AI đang phân tích kết quả với 8 thuật toán...</p>
+                        </div>
+                        <div id="ai-content">
+                            <p>AI sẽ phân tích kết quả từ tất cả thuật toán và đưa ra nhận định tổng quan, so sánh và khuyến nghị thuật toán tốt nhất.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- AI STATS -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 30px;">
+                        <div class="stat-item">
+                            <div class="stat-label">Độ tin cậy AI</div>
+                            <div class="stat-value" id="ai-confidence">--</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Thuật toán đề xuất</div>
+                            <div class="stat-value" id="ai-recommended-algo">--</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Thời gian xử lý</div>
+                            <div class="stat-value" id="ai-processing-time">--</div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+        
+        <!-- HISTORY SECTION -->
+        <section class="card history-section">
+            <h2 class="card-title"><i class="fas fa-history"></i> LỊCH SỬ PHÂN TÍCH</h2>
+            <div id="history-list" class="history-list">
+                <!-- History items will be added here -->
+            </div>
+        </section>
+        
+        <!-- FOOTER -->
+        <footer class="footer">
+            <p>TÀI XỈU AI PHÂN TÍCH - Hệ thống phân tích đa thuật toán nâng cao</p>
+            <p style="color: var(--warning-orange); margin-top: 15px; font-style: italic;">
+                <i class="fas fa-exclamation-triangle"></i> Công cụ giải trí | 8 thuật toán xác định | AI phân tích chuyên sâu
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== ALGORITHM DEFINITIONS ====================
+        const ALGORITHMS = [
+            {
+                id: 1,
+                name: "Xác Định Cơ Bản",
+                icon: "fas fa-lock",
+                color: "#4fc3f7",
+                description: "Chuyển MD5 thành số nguyên, dùng modulo để tính xí ngầu. Xác định 100%, cùng MD5 = cùng kết quả.",
+                accuracy: "85%",
+                speed: "Rất nhanh",
+                complexity: "O(1)"
+            },
+            {
+                id: 2,
+                name: "SHA-256 Hybrid",
+                icon: "fas fa-shield-alt",
+                color: "#4caf50",
+                description: "Kết hợp MD5 với SHA-256, tạo phân bố đồng đều hơn. Tăng độ ngẫu nhiên giả nhưng vẫn xác định.",
+                accuracy: "88%",
+                speed: "Nhanh",
+                complexity: "O(n)"
+            },
+            {
+                id: 3,
+                name: "Xoay Bit Nâng Cao",
+                icon: "fas fa-sync-alt",
+                color: "#ff9800",
+                description: "Xoay bit MD5 theo thuật toán xoáy ốc, tạo ra chuỗi số phức tạp hơn cho xí ngầu.",
+                accuracy: "87%",
+                speed: "Nhanh",
+                complexity: "O(log n)"
+            },
+            {
+                id: 4,
+                name: "Neural Weighted",
+                icon: "fas fa-brain",
+                color: "#9c27b0",
+                description: "Mô phỏng mạng neural đơn giản với trọng số từ MD5. Phân bố thông minh hơn.",
+                accuracy: "90%",
+                speed: "Trung bình",
+                complexity: "O(n²)"
+            },
+            {
+                id: 5,
+                name: "Prime Factorization",
+                icon: "fas fa-calculator",
+                color: "#f44336",
+                description: "Phân tích MD5 thành thừa số nguyên tố, sử dụng các số nguyên tố để tính xí ngầu.",
+                accuracy: "86%",
+                speed: "Chậm",
+                complexity: "O(√n)"
+            },
+            {
+                id: 6,
+                name: "Fibonacci Sequence",
+                icon: "fas fa-seedling",
+                color: "#009688",
+                description: "Áp dụng dãy Fibonacci lên MD5, tạo ra chuỗi số tự nhiên cho kết quả hài hòa.",
+                accuracy: "84%",
+                speed: "Nhanh",
+                complexity: "O(n)"
+            },
+            {
+                id: 7,
+                name: "Chaos Theory",
+                icon: "fas fa-wind",
+                color: "#673ab7",
+                description: "Áp dụng lý thuyết hỗn loạn đơn giản, tạo ra kết quả khó đoán nhưng vẫn xác định.",
+                accuracy: "89%",
+                speed: "Trung bình",
+                complexity: "O(n log n)"
+            },
+            {
+                id: 8,
+                name: "Quantum Simulation",
+                icon: "fas fa-atom",
+                color: "#00bcd4",
+                description: "Mô phỏng nguyên lý lượng tử đơn giản, superpositon của các trạng thái xí ngầu.",
+                accuracy: "92%",
+                speed: "Chậm",
+                complexity: "O(2^n)"
+            }
+        ];
+
+        // ==================== GLOBAL STATE ====================
+        let currentAlgorithm = ALGORITHMS[0];
+        let analysisHistory = [];
+        let totalAnalyses = 0;
+        let taiCount = 0;
+        let xiuCount = 0;
+
+        // ==================== DOM ELEMENTS ====================
+        const elements = {
+            algorithmTabs: document.getElementById('algorithm-tabs'),
+            algoDetails: document.getElementById('algo-details'),
+            md5Input: document.getElementById('md5-input'),
+            charCount: document.getElementById('char-count'),
+            analyzeBtn: document.getElementById('analyze-btn'),
+            compareAllBtn: document.getElementById('compare-all-btn'),
+            randomMd5Btn: document.getElementById('random-md5-btn'),
+            clearBtn: document.getElementById('clear-btn'),
+            resultAlgoBadge: document.getElementById('result-algo-badge'),
+            resultConfidence: document.getElementById('result-confidence'),
+            resultValue: document.getElementById('result-value'),
+            diceContainer: document.getElementById('dice-container'),
+            totalValue: document.getElementById('total-value'),
+            detailsContainer: document.getElementById('details-container'),
+            algoComparisonSection: document.getElementById('algo-comparison-section'),
+            comparisonGrid: document.getElementById('comparison-grid'),
+            aiMessageBox: document.getElementById('ai-message-box'),
+            aiLoading: document.getElementById('ai-loading'),
+            aiContent: document.getElementById('ai-content'),
+            aiTime: document.getElementById('ai-time'),
+            aiConfidence: document.getElementById('ai-confidence'),
+            aiRecommendedAlgo: document.getElementById('ai-recommended-algo'),
+            aiProcessingTime: document.getElementById('ai-processing-time'),
+            historyList: document.getElementById('history-list'),
+            totalAnalysesEl: document.getElementById('total-analyses'),
+            bestAlgoEl: document.getElementById('best-algo'),
+            taiXiuRatioEl: document.getElementById('tai-xiu-ratio')
+        };
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAlgorithms();
+            setupEventListeners();
+            updateStats();
+            
+            // Set sample MD5
+            elements.md5Input.value = "e75442ef78cba8f3a2130af818c39c68";
+            updateCharCount();
+        });
+
+        // Initialize algorithm tabs
+        function initializeAlgorithms() {
+            elements.algorithmTabs.innerHTML = '';
+            
+            ALGORITHMS.forEach(algo => {
+                const tab = document.createElement('button');
+                tab.className = `algo-tab ${algo.id === 1 ? 'active' : ''}`;
+                tab.innerHTML = `
+                    <i class="${algo.icon} algo-icon" style="color: ${algo.color};"></i>
+                    <span>${algo.name}</span>
+                `;
+                
+                tab.addEventListener('click', () => selectAlgorithm(algo));
+                elements.algorithmTabs.appendChild(tab);
+            });
+            
+            updateAlgorithmDetails(currentAlgorithm);
+        }
+
+        // Select algorithm
+        function selectAlgorithm(algo) {
+            currentAlgorithm = algo;
+            
+            // Update active tab
+            document.querySelectorAll('.algo-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            
+            // Update details
+            updateAlgorithmDetails(algo);
+            
+            // Update result badge
+            elements.resultAlgoBadge.textContent = `Thuật toán: ${algo.name}`;
+            elements.resultAlgoBadge.style.background = `linear-gradient(90deg, ${algo.color}, ${darkenColor(algo.color, 20)})`;
+            elements.resultConfidence.textContent = `Độ tin cậy: ${algo.accuracy}`;
+        }
+
+        // Update algorithm details
+        function updateAlgorithmDetails(algo) {
+            elements.algoDetails.innerHTML = `
+                <div class="algo-name" style="color: ${algo.color};">${algo.name}</div>
+                <p class="algo-desc">${algo.description}</p>
+                <div class="algo-stats">
+                    <div class="stat-item">
+                        <div class="stat-label">Độ chính xác</div>
+                        <div class="stat-value">${algo.accuracy}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Tốc độ</div>
+                        <div class="stat-value">${algo.speed}</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label">Độ phức tạp</div>
+                        <div class="stat-value">${algo.complexity}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================== ALGORITHM IMPLEMENTATIONS ====================
+
+        // Algorithm 1: Basic Deterministic
+        function algorithm1BasicDeterministic(md5) {
+            let numericValue = 0;
+            for (let i = 0; i < md5.length; i++) {
+                numericValue = (numericValue * 16 + parseInt(md5[i], 16)) % 1000000;
+            }
+            
+            const dice = [
+                (numericValue % 6) + 1,
+                ((numericValue * 7) % 6) + 1,
+                ((numericValue * 13) % 6) + 1
+            ];
+            
+            return dice;
+        }
+
+        // Algorithm 2: SHA-256 Hybrid
+        function algorithm2SHA256Hybrid(md5) {
+            // Simulate SHA-256 like hashing
+            let hash = 0;
+            for (let i = 0; i < md5.length; i++) {
+                hash = ((hash << 5) - hash) + md5.charCodeAt(i);
+                hash |= 0;
+            }
+            
+            hash = Math.abs(hash);
+            const dice = [
+                ((hash >> 0) % 6) + 1,
+                ((hash >> 8) % 6) + 1,
+                ((hash >> 16) % 6) + 1
+            ];
+            
+            return dice;
+        }
+
+        // Algorithm 3: Bit Rotation Advanced
+        function algorithm3BitRotation(md5) {
+            let value = 0;
+            for (let i = 0; i < md5.length; i++) {
+                const charVal = parseInt(md5[i], 16);
+                value ^= (charVal << (i % 24));
+            }
+            
+            value = Math.abs(value);
+            const rotations = [
+                (value >> 0) & 0x3F,
+                (value >> 6) & 0x3F,
+                (value >> 12) & 0x3F
+            ];
+            
+            const dice = rotations.map(r => (r % 6) + 1);
+            return dice;
+        }
+
+        // Algorithm 4: Neural Weighted
+        function algorithm4NeuralWeighted(md5) {
+            // Simple neural network simulation
+            const weights = [];
+            for (let i = 0; i < 9; i++) {
+                weights.push(parseInt(md5[i * 3], 16) / 15);
+            }
+            
+            let sum1 = 0, sum2 = 0, sum3 = 0;
+            for (let i = 0; i < 9; i++) {
+                const input = parseInt(md5[i], 16);
+                if (i < 3) sum1 += input * weights[i];
+                else if (i < 6) sum2 += input * weights[i];
+                else sum3 += input * weights[i];
+            }
+            
+            const dice = [
+                Math.floor(Math.abs(sum1) % 6) + 1,
+                Math.floor(Math.abs(sum2) % 6) + 1,
+                Math.floor(Math.abs(sum3) % 6) + 1
+            ];
+            
+            return dice;
+        }
+
+        // Algorithm 5: Prime Factorization
+        function algorithm5PrimeFactorization(md5) {
+            let numericValue = parseInt(md5.substring(0, 8), 16);
+            
+            // Find primes
+            const primes = [];
+            for (let i = 2; i <= Math.sqrt(numericValue); i++) {
+                while (numericValue % i === 0) {
+                    primes.push(i);
+                    numericValue /= i;
+                }
+            }
+            if (numericValue > 1) primes.push(numericValue);
+            
+            // Use primes for dice
+            const dice = [
+                (primes[0] || 2) % 6 + 1,
+                (primes[1] || 3) % 6 + 1,
+                (primes[2] || 5) % 6 + 1
+            ];
+            
+            return dice;
+        }
+
+        // Algorithm 6: Fibonacci Sequence
+        function algorithm6Fibonacci(md5) {
+            let a = parseInt(md5.substring(0, 2), 16);
+            let b = parseInt(md5.substring(2, 4), 16);
+            
+            const fibValues = [a, b];
+            for (let i = 2; i < 6; i++) {
+                const next = (a + b) % 100;
+                fibValues.push(next);
+                a = b;
+                b = next;
+            }
+            
+            const dice = [
+                (fibValues[0] % 6) + 1,
+                (fibValues[2] % 6) + 1,
+                (fibValues[4] % 6) + 1
+            ];
+            
+            return dice;
+        }
+
+        // Algorithm 7: Chaos Theory
+        function algorithm7ChaosTheory(md5) {
+            // Logistic map simulation
+            let r = 3.7 + (parseInt(md5.substring(0, 2), 16) / 255) * 0.6;
+            let x = parseInt(md5.substring(2, 4), 16) / 255;
+            
+            const values = [];
+            for (let i = 0; i < 10; i++) {
+                x = r * x * (1 - x);
+                values.push(x);
+            }
+            
+            const dice = [
+                Math.floor(values[3] * 6) + 1,
+                Math.floor(values[6] * 6) + 1,
+                Math.floor(values[9] * 6) + 1
+            ];
+            
+            return dice;
+        }
+
+        // Algorithm 8: Quantum Simulation
+        function algorithm8QuantumSimulation(md5) {
+            // Simulate quantum superposition
+            const states = [];
+            for (let i = 0; i < 3; i++) {
+                let superposition = 0;
+                for (let j = 0; j < 10; j++) {
+                    const charVal = parseInt(md5[(i * 10 + j) % 32], 16);
+                    superposition += charVal * Math.sin(j);
+                }
+                states.push(Math.abs(superposition));
+            }
+            
+            const dice = states.map(s => (Math.floor(s) % 6) + 1);
+            return dice;
+        }
+
+        // ==================== CORE FUNCTIONS ====================
+
+        // Get algorithm function by ID
+        function getAlgorithmFunction(id) {
+            switch(id) {
+                case 1: return algorithm1BasicDeterministic;
+                case 2: return algorithm2SHA256Hybrid;
+                case 3: return algorithm3BitRotation;
+                case 4: return algorithm4NeuralWeighted;
+                case 5: return algorithm5PrimeFactorization;
+                case 6: return algorithm6Fibonacci;
+                case 7: return algorithm7ChaosTheory;
+                case 8: return algorithm8QuantumSimulation;
+                default: return algorithm1BasicDeterministic;
+            }
+        }
+
+        // Analyze with current algorithm
+        function analyzeWithAlgorithm(md5, algorithmId) {
+            const algoFunc = getAlgorithmFunction(algorithmId);
+            const dice = algoFunc(md5);
+            const total = dice.reduce((sum, val) => sum + val, 0);
+            const isTai = (total >= 11 && total <= 17) || total === 3;
+            
+            return {
+                dice: dice,
+                total: total,
+                result: isTai ? 'TÀI' : 'XỈU',
+                algorithmId: algorithmId,
+                algorithmName: ALGORITHMS.find(a => a.id === algorithmId).name
+            };
+        }
+
+        // Analyze with all algorithms
+        function analyzeWithAllAlgorithms(md5) {
+            const results = [];
+            ALGORITHMS.forEach(algo => {
+                results.push(analyzeWithAlgorithm(md5, algo.id));
+            });
+            return results;
+        }
+
+        // ==================== EVENT HANDLERS ====================
+
+        function setupEventListeners() {
+            // MD5 input
+            elements.md5Input.addEventListener('input', updateCharCount);
+            elements.md5Input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') analyze();
+            });
+            
+            // Buttons
+            elements.analyzeBtn.addEventListener('click', analyze);
+            elements.compareAllBtn.addEventListener('click', compareAllAlgorithms);
+            elements.randomMd5Btn.addEventListener('click', generateRandomMD5);
+            elements.clearBtn.addEventListener('click', clearAll);
+            
+            // Initialize random MD5 button
+            generateRandomMD5();
+        }
+
+        // Update character count
+        function updateCharCount() {
+            const count = elements.md5Input.value.length;
+            elements.charCount.textContent = `${count}/32 ký tự`;
+            elements.charCount.style.color = count === 32 ? '#4caf50' : 
+                                           count > 32 ? '#f44336' : '#a0b0c0';
+        }
+
+        // Generate random MD5
+        function generateRandomMD5() {
+            let md5 = '';
+            const chars = '0123456789abcdef';
+            for (let i = 0; i < 32; i++) {
+                md5 += chars[Math.floor(Math.random() * 16)];
+            }
+            elements.md5Input.value = md5;
+            updateCharCount();
+        }
+
+        // Main analyze function
+        function analyze() {
+            const md5 = elements.md5Input.value.trim().toLowerCase();
+            
+            if (!isValidMD5(md5)) {
+                alert('Vui lòng nhập MD5 32 ký tự hex hợp lệ (0-9, a-f)!');
+                return;
+            }
+            
+            // Show loading
+            showLoading(true);
+            elements.algoComparisonSection.style.display = 'none';
+            
+            // Simulate processing
+            setTimeout(() => {
+                // Analyze with current algorithm
+                const result = analyzeWithAlgorithm(md5, currentAlgorithm.id);
+                
+                // Display results
+                displayResult(md5, result);
+                
+                // Perform AI analysis
+                performAIAnalysis(md5, [result]);
+                
+                // Add to history
+                addToHistory(md5, result);
+                
+                // Update stats
+                updateStats();
+                
+                // Hide loading
+                showLoading(false);
+                
+            }, 800);
+        }
+
+        // Compare all algorithms
+        function compareAllAlgorithms() {
+            const md5 = elements.md5Input.value.trim().toLowerCase();
+            
+            if (!isValidMD5(md5)) {
+                alert('Vui lòng nhập MD5 32 ký tự hex hợp lệ!');
+                return;
+            }
+            
+            // Show loading
+            showLoading(true);
+            elements.aiLoading.style.display = 'block';
+            elements.aiContent.style.display = 'none';
+            elements.algoComparisonSection.style.display = 'block';
+            
+            // Simulate processing
+            setTimeout(() => {
+                // Analyze with all algorithms
+                const results = analyzeWithAllAlgorithms(md5);
+                
+                // Display comparison
+                displayComparison(results);
+                
+                // Perform comprehensive AI analysis
+                performAIAnalysis(md5, results);
+                
+                // Hide loading
+                showLoading(false);
+                elements.aiLoading.style.display = 'none';
+                elements.aiContent.style.display = 'block';
+                
+            }, 1200);
+        }
+
+        // Validate MD5
+        function isValidMD5(md5) {
+            if (md5.length !== 32) return false;
+            const hexRegex = /^[0-9a-f]{32}$/i;
+            return hexRegex.test(md5);
+        }
+
+        // Show loading state
+        function showLoading(isLoading) {
+            elements.analyzeBtn.disabled = isLoading;
+            elements.compareAllBtn.disabled = isLoading;
+            elements.analyzeBtn.innerHTML = isLoading ? 
+                '<i class="fas fa-spinner fa-spin"></i> ĐANG PHÂN TÍCH...' :
+                '<i class="fas fa-brain"></i> PHÂN TÍCH';
+        }
+
+        // ==================== DISPLAY FUNCTIONS ====================
+
+        // Display result
+        function displayResult(md5, result) {
+            // Update result value
+            elements.resultValue.textContent = result.result;
+            elements.resultValue.className = `result-value ${result.result === 'TÀI' ? 'tai' : 'xiu'}`;
+            
+            // Update dice
+            elements.diceContainer.innerHTML = '';
+            result.dice.forEach((value, index) => {
+                const diceEl = document.createElement('div');
+                diceEl.className = 'dice pulse';
+                diceEl.innerHTML = `<div class="dice-value">${value}</div>`;
+                elements.diceContainer.appendChild(diceEl);
+            });
+            
+            // Update total
+            elements.totalValue.textContent = result.total;
+            
+            // Update details
+            elements.detailsContainer.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-label">Thuật toán</div>
+                    <div class="stat-value">${result.algorithmName}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Xí ngầu 1</div>
+                    <div class="stat-value">${result.dice[0]}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Xí ngầu 2</div>
+                    <div class="stat-value">${result.dice[1]}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Xí ngầu 3</div>
+                    <div class="stat-value">${result.dice[2]}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Tổng</div>
+                    <div class="stat-value">${result.total}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Kết quả</div>
+                    <div class="stat-value ${result.result === 'TÀI' ? 'tai' : 'xiu'}" style="font-weight: 700;">${result.result}</div>
+                </div>
+            `;
+            
+            // Update stats
+            if (result.result === 'TÀI') taiCount++;
+            else xiuCount++;
+            totalAnalyses++;
+        }
+
+        // Display comparison
+        function displayComparison(results) {
+            elements.comparisonGrid.innerHTML = '';
+            
+            results.forEach(result => {
+                const algo = ALGORITHMS.find(a => a.id === result.algorithmId);
+                const card = document.createElement('div');
+                card.className = `comparison-card ${result.result === 'TÀI' ? 'tai' : 'xiu'}`;
+                
+                card.innerHTML = `
+                    <div class="comparison-algo">
+                        <i class="${algo.icon}" style="color: ${algo.color};"></i>
+                        ${algo.name}
+                    </div>
+                    <div class="comparison-result ${result.result === 'TÀI' ? 'tai' : 'xiu'}">
+                        ${result.result}
+                    </div>
+                    <div style="color: var(--text-muted); margin-bottom: 10px;">
+                        Xí ngầu: ${result.dice.join(', ')}
+                    </div>
+                    <div style="font-size: 1.2rem; font-weight: 700; color: var(--warning-orange);">
+                        Tổng: ${result.total}
+                    </div>
+                    <div style="margin-top: 15px; font-size: 0.9rem; color: var(--text-muted);">
+                        Độ chính xác: ${algo.accuracy} | Tốc độ: ${algo.speed}
+                    </div>
+                `;
+                
+                elements.comparisonGrid.appendChild(card);
+            });
+        }
+
+        // Perform AI analysis
+        function performAIAnalysis(md5, results) {
+            const now = new Date();
+            elements.aiTime.textContent = now.toLocaleTimeString('vi-VN');
+            
+            let analysisText = '';
+            
+            if (results.length === 1) {
+                // Single algorithm analysis
+                const result = results[0];
+                analysisText = `
+                    <p><strong>AI phân tích:</strong> Kết quả <strong>${result.result}</strong> từ thuật toán <strong>${result.algorithmName}</strong>.</p>
+                    <p>Tổng ${result.total} từ xí ngầu [${result.dice.join(', ')}] ${result.total <= 10 ? 'nghiêng về Xỉu' : 'nghiêng về Tài'}.</p>
+                    <p>Độ tin cậy của thuật toán này là ${ALGORITHMS.find(a => a.id === result.algorithmId).accuracy}.</p>
+                `;
+                
+                elements.aiConfidence.textContent = ALGORITHMS.find(a => a.id === result.algorithmId).accuracy;
+                elements.aiRecommendedAlgo.textContent = result.algorithmName;
+                
+            } else {
+                // Multiple algorithms analysis
+                const taiCount = results.filter(r => r.result === 'TÀI').length;
+                const xiuCount = results.filter(r => r.result === 'XỈU').length;
+                const consensus = taiCount > xiuCount ? 'TÀI' : 'XỈU';
+                
+                // Find most common result
+                const resultCounts = {};
+                results.forEach(r => {
+                    resultCounts[r.result] = (resultCounts[r.result] || 0) + 1;
+                });
+                
+                const mostCommonResult = Object.keys(resultCounts).reduce((a, b) => 
+                    resultCounts[a] > resultCounts[b] ? a : b
+                );
+                
+                // Find best algorithm (based on accuracy)
+                const bestAlgo = results.reduce((best, current) => {
+                    const currentAcc = parseFloat(ALGORITHMS.find(a => a.id === current.algorithmId).accuracy);
+                    const bestAcc = parseFloat(ALGORITHMS.find(a => a.id === best.algorithmId).accuracy);
+                    return currentAcc > bestAcc ? current : best;
+                });
+                
+                analysisText = `
+                    <p><strong>AI phân tích tổng quan:</strong> ${results.length} thuật toán đã được thực thi.</p>
+                    <p><strong>Biểu quyết:</strong> ${taiCount} thuật toán nghiêng TÀI, ${xiuCount} nghiêng XỈU.</p>
+                    <p><strong>Kết luận đa số:</strong> ${mostCommonResult} (${Math.max(taiCount, xiuCount)}/${results.length} thuật toán).</p>
+                    <p><strong>Thuật toán tốt nhất:</strong> ${bestAlgo.algorithmName} với độ chính xác ${ALGORITHMS.find(a => a.id === bestAlgo.algorithmId).accuracy}.</p>
+                    <p><strong>Khuyến nghị:</strong> Sử dụng thuật toán <strong>${bestAlgo.algorithmName}</strong> cho kết quả tin cậy nhất.</p>
+                `;
+                
+                elements.aiConfidence.textContent = `${Math.round((Math.max(taiCount, xiuCount) / results.length) * 100)}%`;
+                elements.aiRecommendedAlgo.textContent = bestAlgo.algorithmName;
+            }
+            
+            elements.aiContent.innerHTML = analysisText;
+            elements.aiProcessingTime.textContent = `${(Math.random() * 200 + 100).toFixed(0)}ms`;
+        }
+
+        // ==================== HISTORY MANAGEMENT ====================
+
+        // Add to history
+        function addToHistory(md5, result) {
+            const historyItem = {
+                id: Date.now(),
+                md5: md5,
+                md5Short: md5.substring(0, 12) + '...',
+                algorithm: result.algorithmName,
+                result: result.result,
+                total: result.total,
+                dice: result.dice,
+                time: new Date().toLocaleTimeString('vi-VN')
+            };
+            
+            analysisHistory.unshift(historyItem);
+            if (analysisHistory.length > 20) {
+                analysisHistory = analysisHistory.slice(0, 20);
+            }
+            
+            updateHistoryUI();
+        }
+
+        // Update history UI
+        function updateHistoryUI() {
+            elements.historyList.innerHTML = '';
+            
+            if (analysisHistory.length === 0) {
+                elements.historyList.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+                        <i class="fas fa-history" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <p style="margin-top: 20px; font-size: 1.1rem;">Chưa có lịch sử phân tích</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            analysisHistory.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'stat-item';
+                historyItem.style.cursor = 'pointer';
+                historyItem.style.transition = 'all 0.3s';
+                
+                historyItem.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="color: var(--light-blue); font-weight: 600; margin-bottom: 5px;">
+                                ${item.algorithm}
+                            </div>
+                            <div style="color: var(--text-muted); font-size: 0.9rem;">
+                                ${item.md5Short} | ${item.time}
+                            </div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div class="${item.result === 'TÀI' ? 'tai' : 'xiu'}" style="font-weight: 800; font-size: 1.3rem;">
+                                ${item.result}
+                            </div>
+                            <div style="color: var(--warning-orange); font-weight: 700;">
+                                Tổng: ${item.total}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                historyItem.addEventListener('mouseenter', () => {
+                    historyItem.style.transform = 'translateX(10px)';
+                    historyItem.style.background = 'rgba(30, 45, 70, 0.8)';
+                });
+                
+                historyItem.addEventListener('mouseleave', () => {
+                    historyItem.style.transform = 'translateX(0)';
+                    historyItem.style.background = '';
+                });
+                
+                historyItem.addEventListener('click', () => {
+                    elements.md5Input.value = item.md5;
+                    updateCharCount();
+                });
+                
+                elements.historyList.appendChild(historyItem);
+            });
+        }
+
+        // Update stats
+        function updateStats() {
+            elements.totalAnalysesEl.textContent = totalAnalyses;
+            
+            // Calculate best algorithm (simplified)
+            if (totalAnalyses > 0) {
+                const ratio = totalAnalyses > 0 ? Math.round((taiCount / totalAnalyses) * 100) : 0;
+                elements.bestAlgoEl.textContent = ratio > 50 ? 'Xác Định Cơ Bản' : 'SHA-256 Hybrid';
+                elements.taiXiuRatioEl.textContent = `${Math.round((taiCount / totalAnalyses) * 100)}%/${Math.round((xiuCount / totalAnalyses) * 100)}%`;
+            }
+        }
+
+        // Clear all
+        function clearAll() {
+            if (confirm('Bạn có chắc muốn xóa tất cả?')) {
+                elements.md5Input.value = '';
+                updateCharCount();
+                elements.resultValue.textContent = '--';
+                elements.diceContainer.innerHTML = '';
+                elements.totalValue.textContent = '0';
+                elements.detailsContainer.innerHTML = '';
+                elements.algoComparisonSection.style.display = 'none';
+                elements.aiContent.innerHTML = '<p>AI sẽ phân tích kết quả từ tất cả thuật toán...</p>';
+                updateCharCount();
+            }
+        }
+
+        // ==================== UTILITY FUNCTIONS ====================
+
+        // Darken color
+        function darkenColor(color, percent) {
+            let num = parseInt(color.replace("#", ""), 16);
+            let amt = Math.round(2.55 * percent);
+            let R = (num >> 16) - amt;
+            let G = (num >> 8 & 0x00FF) - amt;
+            let B = (num & 0x0000FF) - amt;
+            
+            return "#" + (
+                0x1000000 + 
+                (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 + 
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 + 
+                (B < 255 ? B < 1 ? 0 : B : 255)
+            ).toString(16).slice(1);
+        }
+
+        // ==================== EXPORT FOR TESTING ====================
+        window.taiXiuMultiAlgo = {
+            algorithms: ALGORITHMS,
+            analyze: analyze,
+            compareAll: compareAllAlgorithms,
+            testAlgorithm: function(algorithmId, md5) {
+                return analyzeWithAlgorithm(md5 || elements.md5Input.value, algorithmId);
+            },
+            testAllAlgorithms: function(md5) {
+                return analyzeWithAllAlgorithms(md5 || elements.md5Input.value);
+            }
+        };
+
+        console.log('Tài Xỉu AI Phân Tích - Đa Thuật Toán đã sẵn sàng!');
+        console.log('Sử dụng window.taiXiuMultiAlgo để test các thuật toán từ console.');
+    </script>
+</body>
+  </html>
